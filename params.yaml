@@ -1,0 +1,94 @@
+# Paramètres du pipeline : toute modification est suivie par DVC et journalisée dans MLflow.
+seed: 2026
+
+split:                       # séparation temporelle stricte, bornes de fin exclues
+  train_end: "2026-05-01"    # janvier -> avril : apprentissage + validation croisée temporelle
+  valid_end: "2026-06-01"    # mai : pondération alpha/beta et seuils ; juin : test final
+
+train:
+  cv_folds: 4
+  # Le vote des trois modèles est préféré s'il est à moins de `tolerance` du meilleur candidat :
+  # trois familles d'algorithmes différentes se corrigent et leurs désaccords sont visibles par l'analyste.
+  preferred_kind: ensemble
+  tolerance: 0.02            # inférieur à l'écart-type observé entre les plis
+  candidates:
+    logistic_regression:
+      kind: logistic
+      params: {C: 0.3, class_weight: balanced, max_iter: 2000}
+    random_forest:
+      kind: random_forest
+      params: {n_estimators: 300, min_samples_leaf: 4, max_features: sqrt, class_weight: balanced_subsample}
+    xgboost_sans_ponderation:
+      kind: xgboost
+      params: {n_estimators: 400, max_depth: 8, learning_rate: 0.03, subsample: 0.85, colsample_bytree: 0.6, min_child_weight: 1, reg_lambda: 2.0}
+    xgboost_pondere:
+      kind: xgboost
+      positive_weight: sqrt  # sqrt(neg/pos)
+      params: {n_estimators: 400, max_depth: 8, learning_rate: 0.03, subsample: 0.85, colsample_bytree: 0.6, min_child_weight: 1, reg_lambda: 2.0}
+    xgboost_sous_echantillonnage:
+      kind: xgboost
+      undersample_ratio: 10  # 10 transactions légitimes par fraude
+      params: {n_estimators: 300, max_depth: 3, learning_rate: 0.05, subsample: 0.85, colsample_bytree: 0.8, min_child_weight: 3, reg_lambda: 2.0}
+    reseau_keras:
+      kind: keras
+      explicable: false        # seul ; ses décisions sont expliquées au sein du vote
+      params: {layers: [96, 48], dropout: 0.25, l2: 0.0001, learning_rate: 0.002, batch_size: 512, epochs: 25}
+    vote_trois_modeles:        # moteur de score de l'application
+      kind: ensemble
+      membres: [xgboost_sans_ponderation, random_forest, reseau_keras]
+      poids_minimal: 0.2       # part minimale de chaque modèle dans la décision
+      params: {}
+    extra_trees:
+      kind: extra_trees
+      params: {n_estimators: 300, min_samples_leaf: 3, max_features: sqrt, class_weight: balanced_subsample}
+    gradient_boosting_histogramme:   # même famille que LightGBM
+      kind: hist_gradient_boosting
+      params: {max_iter: 300, learning_rate: 0.04, max_leaf_nodes: 31, min_samples_leaf: 20, l2_regularization: 2.0}
+    arbre_decision:
+      kind: decision_tree
+      params: {max_depth: 7, min_samples_leaf: 25}
+    # `explicable: false` : comparé, mais jamais retenu, car les alertes ne pourraient pas être expliquées.
+    reseau_neurones:
+      kind: neural_network
+      explicable: false
+      params: {hidden_layer_sizes: [64, 32], alpha: 0.01, learning_rate_init: 0.001, batch_size: 256, max_iter: 25}
+    k_plus_proches_voisins:
+      kind: knn
+      explicable: false
+      params: {n_neighbors: 25, weights: distance}
+    bayes_naif:
+      kind: naive_bayes
+      explicable: false
+      params: {var_smoothing: 0.01}
+
+anomaly:
+  n_estimators: 300
+  max_samples: 1024
+  low_quantile: 0.50         # ramené à 0
+  high_quantile: 0.999       # ramené à 1
+
+fusion:
+  alpha_grid_step: 0.05
+  tolerance: 0.005           # plus petit alpha à moins de 0,005 de la meilleure PR-AUC : garde un signal non supervisé
+  target_recall_moyen: 0.85       # moyen : rappel visé sur la validation
+  target_precision_eleve: 0.50    # élevé : au moins une alerte sur deux est une fraude
+  target_precision_critique: 0.90 # critique : F1 maximal, ou cette précision si elle est plus exigeante
+
+promotion:                   # conditions pour devenir le modèle « champion »
+  min_pr_auc: 0.50
+  min_gain_vs_baseline: 0.05
+  max_regression: 0.01       # perte de PR-AUC tolérée face au modèle de référence, sur le test d'origine
+
+generation:                  # nouvelles données, ajoutées à l'apprentissage uniquement
+  seed: 4242
+  clients: 15000             # nouveaux clients d'apprentissage
+  clients_test: 4000         # autres clients, réservés au test des nouvelles situations
+  part_voyages: 0.5          # part des opérations à l'étranger regroupées en séjours cohérents
+  poids: 0.2                 # poids d'une ligne générée face à une ligne d'origine
+  fraudes_pour_1000_clients: # incidents sur six mois, proportions proches du jeu d'origine
+    etranger_soudain: 36
+    nuit_en_ligne: 29
+    montant_anormal: 27
+    retrait_hors_zone: 34
+    test_carte: 3
+    prise_de_controle: 5

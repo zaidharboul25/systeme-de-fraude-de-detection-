@@ -1,0 +1,11 @@
+{
+  "nom": "fraud-detector",
+  "numero": 7,
+  "version": "1.0.0+c1b2c91d",
+  "controles": {
+    "pr_auc_minimale": true,
+    "gain_sur_baseline": true,
+    "pas_de_regression": true
+  },
+  "champion": true
+}

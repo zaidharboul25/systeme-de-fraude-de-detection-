@@ -1,0 +1,638 @@
+{
+  "version": "1.0.0+c1b2c91d",
+  "modele": "vote_trois_modeles",
+  "periode_test": [
+    "2026-06-01",
+    "2026-06-30"
+  ],
+  "transactions_test": 8297,
+  "fraudes_test": 122,
+  "score_risque": {
+    "pr_auc": 0.7547875651023891,
+    "roc_auc": 0.9658956234020153,
+    "pr_auc_ic95": [
+      0.6790348192675945,
+      0.820218236171805
+    ]
+  },
+  "classification_seule": {
+    "pr_auc": 0.7549552371112079,
+    "roc_auc": 0.9747530957036146
+  },
+  "modeles": {
+    "xgboost_sans_ponderation": {
+      "poids": 0.4,
+      "brier": 0.005869835456615284,
+      "pr_auc": 0.7439567105589594,
+      "roc_auc": 0.9732882137664811,
+      "precision": 0.9259259259259259,
+      "rappel": 0.6147540983606558,
+      "f1": 0.7389162561576356,
+      "vp": 75,
+      "fp": 6,
+      "fn": 47,
+      "vn": 8169,
+      "precision_top_100": 0.81
+    },
+    "random_forest": {
+      "poids": 0.4,
+      "brier": 0.005826585559251482,
+      "pr_auc": 0.7548586137186512,
+      "roc_auc": 0.9704652328670977,
+      "precision": 0.9240506329113924,
+      "rappel": 0.5983606557377049,
+      "f1": 0.72636815920398,
+      "vp": 73,
+      "fp": 6,
+      "fn": 49,
+      "vn": 8169,
+      "precision_top_100": 0.82
+    },
+    "reseau_keras": {
+      "poids": 0.2,
+      "brier": 0.0061127577629373165,
+      "pr_auc": 0.7323811557713981,
+      "roc_auc": 0.9685616884744573,
+      "precision": 0.9444444444444444,
+      "rappel": 0.5573770491803278,
+      "f1": 0.7010309278350515,
+      "vp": 68,
+      "fp": 4,
+      "fn": 54,
+      "vn": 8171,
+      "precision_top_100": 0.79
+    }
+  },
+  "anomalie_seule": {
+    "pr_auc": 0.1480869073249241,
+    "roc_auc": 0.8829598435855015
+  },
+  "baseline_regles": {
+    "pr_auc": 0.10503851125350411,
+    "roc_auc": 0.9036541835865043,
+    "precision": 0.0962566844919786,
+    "rappel": 0.4426229508196721,
+    "f1": 0.1581259150805271,
+    "vp": 54,
+    "fp": 507,
+    "fn": 68,
+    "vn": 7668
+  },
+  "brier": 0.005718984793911006,
+  "precision_top_50": 0.98,
+  "precision_top_100": 0.83,
+  "seuils": {
+    "moyen": 7.6,
+    "eleve": 12.6,
+    "critique": 67.9
+  },
+  "alpha": 0.95,
+  "par_seuil": {
+    "moyen": {
+      "precision": 0.30124223602484473,
+      "rappel": 0.7950819672131147,
+      "f1": 0.43693693693693697,
+      "vp": 97,
+      "fp": 225,
+      "fn": 25,
+      "vn": 7950
+    },
+    "eleve": {
+      "precision": 0.5714285714285714,
+      "rappel": 0.7213114754098361,
+      "f1": 0.6376811594202898,
+      "vp": 88,
+      "fp": 66,
+      "fn": 34,
+      "vn": 8109
+    },
+    "critique": {
+      "precision": 0.9594594594594594,
+      "rappel": 0.5819672131147541,
+      "f1": 0.7244897959183674,
+      "vp": 71,
+      "fp": 3,
+      "fn": 51,
+      "vn": 8172
+    }
+  },
+  "repartition_niveaux": {
+    "faible": 7975,
+    "moyen": 168,
+    "eleve": 80,
+    "critique": 74
+  },
+  "calibration": [
+    {
+      "tranche": "0% à 1%",
+      "n": 7533,
+      "proba_moyenne": 0.00038805680477967927,
+      "taux_observe": 0.0018584893136864462
+    },
+    {
+      "tranche": "1% à 5%",
+      "n": 451,
+      "proba_moyenne": 0.028229747129896454,
+      "taux_observe": 0.026607538802660754
+    },
+    {
+      "tranche": "5% à 20%",
+      "n": 211,
+      "proba_moyenne": 0.08569995233494733,
+      "taux_observe": 0.061611374407582936
+    },
+    {
+      "tranche": "20% à 50%",
+      "n": 22,
+      "proba_moyenne": 0.30144694193713245,
+      "taux_observe": 0.4090909090909091
+    },
+    {
+      "tranche": "50% à 80%",
+      "n": 14,
+      "proba_moyenne": 0.6808425424472817,
+      "taux_observe": 0.6428571428571429
+    },
+    {
+      "tranche": "80% à 100%",
+      "n": 66,
+      "proba_moyenne": 0.9572475462000639,
+      "taux_observe": 0.9848484848484849
+    }
+  ],
+  "analyse_erreurs": {
+    "faux_positifs": {
+      "n": 225,
+      "est_nuit": 0.071,
+      "hors_pays": 0.88,
+      "hors_ville_client": 0.862,
+      "nb_10min": 0.0,
+      "ratio_montant_categorie": 2.001
+    },
+    "faux_negatifs": {
+      "n": 25,
+      "est_nuit": 0.0,
+      "hors_pays": 0.6,
+      "hors_ville_client": 0.44,
+      "nb_10min": 0.0,
+      "ratio_montant_categorie": 2.226
+    },
+    "vrais_positifs": {
+      "n": 97,
+      "est_nuit": 0.299,
+      "hors_pays": 0.175,
+      "hors_ville_client": 0.526,
+      "nb_10min": 0.464,
+      "ratio_montant_categorie": 6.594
+    }
+  },
+  "ablation_fuite_pr_auc": 0.7708263887939241,
+  "importance": [
+    {
+      "facteur": "Montant par rapport à la catégorie",
+      "importance": 0.5463
+    },
+    {
+      "facteur": "Montant de l'opération",
+      "importance": 0.5456
+    },
+    {
+      "facteur": "Ville différente de celle du client",
+      "importance": 0.3245
+    },
+    {
+      "facteur": "Catégorie de dépense",
+      "importance": 0.3039
+    },
+    {
+      "facteur": "Canal utilisé",
+      "importance": 0.2801
+    },
+    {
+      "facteur": "Montant par rapport aux habitudes du client",
+      "importance": 0.2324
+    },
+    {
+      "facteur": "Ancienneté du client",
+      "importance": 0.2102
+    },
+    {
+      "facteur": "Heure de l'opération",
+      "importance": 0.2088
+    },
+    {
+      "facteur": "Nombre d'opérations connues du client",
+      "importance": 0.1405
+    },
+    {
+      "facteur": "Délai depuis l'opération précédente",
+      "importance": 0.121
+    },
+    {
+      "facteur": "Opération le week-end",
+      "importance": 0.102
+    },
+    {
+      "facteur": "Segment du client",
+      "importance": 0.0949
+    },
+    {
+      "facteur": "Âge du client",
+      "importance": 0.0881
+    },
+    {
+      "facteur": "Opération hors du Maroc",
+      "importance": 0.0604
+    },
+    {
+      "facteur": "Pays de l'opération",
+      "importance": 0.047
+    },
+    {
+      "facteur": "Type de carte",
+      "importance": 0.047
+    },
+    {
+      "facteur": "Opération nocturne (0 h à 5 h)",
+      "importance": 0.0362
+    },
+    {
+      "facteur": "Opérations dans les dernières 24 h",
+      "importance": 0.0185
+    },
+    {
+      "facteur": "Montant cumulé sur 24 h",
+      "importance": 0.013
+    },
+    {
+      "facteur": "Opérations dans la dernière heure",
+      "importance": 0.0098
+    },
+    {
+      "facteur": "Opérations dans les 10 dernières minutes",
+      "importance": 0.0083
+    }
+  ],
+  "derive_train_test": [
+    {
+      "variable": "categorie",
+      "libelle": "Catégorie de dépense",
+      "psi": 0.0022,
+      "etat": "stable"
+    },
+    {
+      "variable": "heure_sin",
+      "libelle": "Heure de l'opération",
+      "psi": 0.0017,
+      "etat": "stable"
+    },
+    {
+      "variable": "log_montant",
+      "libelle": "Montant de l'opération",
+      "psi": 0.0014,
+      "etat": "stable"
+    },
+    {
+      "variable": "heure_cos",
+      "libelle": "Heure de l'opération",
+      "psi": 0.0014,
+      "etat": "stable"
+    },
+    {
+      "variable": "ratio_montant_categorie",
+      "libelle": "Montant par rapport à la catégorie",
+      "psi": 0.0011,
+      "etat": "stable"
+    },
+    {
+      "variable": "age_client",
+      "libelle": "Âge du client",
+      "psi": 0.0009,
+      "etat": "stable"
+    },
+    {
+      "variable": "pays",
+      "libelle": "Pays de l'opération",
+      "psi": 0.0006,
+      "etat": "stable"
+    },
+    {
+      "variable": "est_weekend",
+      "libelle": "Opération le week-end",
+      "psi": 0.0005,
+      "etat": "stable"
+    },
+    {
+      "variable": "segment",
+      "libelle": "Segment du client",
+      "psi": 0.0003,
+      "etat": "stable"
+    },
+    {
+      "variable": "est_nuit",
+      "libelle": "Opération nocturne (0 h à 5 h)",
+      "psi": 0.0,
+      "etat": "stable"
+    },
+    {
+      "variable": "hors_pays",
+      "libelle": "Opération hors du Maroc",
+      "psi": 0.0,
+      "etat": "stable"
+    },
+    {
+      "variable": "hors_ville_client",
+      "libelle": "Ville différente de celle du client",
+      "psi": 0.0,
+      "etat": "stable"
+    },
+    {
+      "variable": "nb_10min",
+      "libelle": "Opérations dans les 10 dernières minutes",
+      "psi": 0.0,
+      "etat": "stable"
+    },
+    {
+      "variable": "nb_1h",
+      "libelle": "Opérations dans la dernière heure",
+      "psi": 0.0,
+      "etat": "stable"
+    },
+    {
+      "variable": "nb_24h",
+      "libelle": "Opérations dans les dernières 24 h",
+      "psi": 0.0,
+      "etat": "stable"
+    },
+    {
+      "variable": "log_montant_24h",
+      "libelle": "Montant cumulé sur 24 h",
+      "psi": 0.0,
+      "etat": "stable"
+    },
+    {
+      "variable": "canal",
+      "libelle": "Canal utilisé",
+      "psi": 0.0,
+      "etat": "stable"
+    },
+    {
+      "variable": "type_carte",
+      "libelle": "Type de carte",
+      "psi": 0.0,
+      "etat": "stable"
+    }
+  ],
+  "courbe_pr": {
+    "rappel": [
+      0.0,
+      0.0082,
+      0.0164,
+      0.0246,
+      0.0328,
+      0.041,
+      0.0492,
+      0.0574,
+      0.0656,
+      0.0738,
+      0.082,
+      0.0902,
+      0.0984,
+      0.1066,
+      0.1148,
+      0.123,
+      0.1311,
+      0.1393,
+      0.1475,
+      0.1557,
+      0.1639,
+      0.1721,
+      0.1803,
+      0.1885,
+      0.1967,
+      0.2049,
+      0.2131,
+      0.2213,
+      0.2295,
+      0.2377,
+      0.2459,
+      0.2541,
+      0.2623,
+      0.2705,
+      0.2787,
+      0.2869,
+      0.2951,
+      0.3033,
+      0.3115,
+      0.3197,
+      0.3279,
+      0.3361,
+      0.3443,
+      0.3525,
+      0.3607,
+      0.3689,
+      0.377,
+      0.3852,
+      0.3934,
+      0.4016,
+      0.4098,
+      0.418,
+      0.4262,
+      0.4344,
+      0.4426,
+      0.4508,
+      0.459,
+      0.4672,
+      0.4754,
+      0.4836,
+      0.4918,
+      0.5,
+      0.5082,
+      0.5164,
+      0.5246,
+      0.5328,
+      0.541,
+      0.5492,
+      0.5574,
+      0.5656,
+      0.5738,
+      0.582,
+      0.5902,
+      0.5984,
+      0.6066,
+      0.6148,
+      0.623,
+      0.6311,
+      0.6393,
+      0.6475,
+      0.6557,
+      0.6639,
+      0.6721,
+      0.6803,
+      0.6885,
+      0.6967,
+      0.7049,
+      0.7131,
+      0.7213,
+      0.7295,
+      0.7377,
+      0.7459,
+      0.7541,
+      0.7623,
+      0.7705,
+      0.7787,
+      0.7869,
+      0.7951,
+      0.8033,
+      0.8115,
+      0.8197,
+      0.8279,
+      0.8361,
+      0.8443,
+      0.8525,
+      0.8607,
+      0.8689,
+      0.877,
+      0.8852,
+      0.8934,
+      0.9016,
+      0.9098,
+      0.918,
+      0.9262,
+      0.9344,
+      0.9426,
+      0.9508,
+      0.959,
+      0.9672,
+      0.9754,
+      0.9836,
+      0.9918,
+      1.0
+    ],
+    "precision": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.9778,
+      0.9783,
+      0.9787,
+      0.9792,
+      0.9796,
+      0.98,
+      0.9804,
+      0.9808,
+      0.9811,
+      0.9815,
+      0.9818,
+      0.9821,
+      0.9825,
+      0.9828,
+      0.9831,
+      0.9833,
+      0.9836,
+      0.9839,
+      0.9841,
+      0.9844,
+      0.9846,
+      0.9848,
+      0.9851,
+      0.9853,
+      0.9714,
+      0.9718,
+      0.9722,
+      0.9595,
+      0.96,
+      0.9481,
+      0.9487,
+      0.9259,
+      0.9268,
+      0.8851,
+      0.8864,
+      0.8876,
+      0.8696,
+      0.871,
+      0.8542,
+      0.8384,
+      0.8,
+      0.7727,
+      0.7288,
+      0.7073,
+      0.6822,
+      0.5394,
+      0.4663,
+      0.4396,
+      0.3915,
+      0.3676,
+      0.3469,
+      0.3381,
+      0.3345,
+      0.3223,
+      0.2874,
+      0.2565,
+      0.2488,
+      0.2388,
+      0.2394,
+      0.239,
+      0.2251,
+      0.2104,
+      0.2083,
+      0.1845,
+      0.1659,
+      0.1514,
+      0.1412,
+      0.1372,
+      0.1304,
+      0.1249,
+      0.0717,
+      0.0622,
+      0.0609,
+      0.0478,
+      0.0445,
+      0.0366,
+      0.0299,
+      0.0297,
+      0.0294
+    ]
+  }
+}

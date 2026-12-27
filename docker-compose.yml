@@ -1,0 +1,74 @@
+# Démarrage : docker compose up --build
+# Données et modèle viennent de l'hôte : lancez « dvc repro » ou « dvc pull » avant.
+name: vigie-fraude
+
+x-app: &app
+  image: vigie-fraude:1.0.0
+  build: .
+  restart: unless-stopped
+
+x-env: &env
+  APP_ENV: ${APP_ENV:-development}
+  JWT_SECRET: ${JWT_SECRET:-}
+  DATABASE_URL: postgresql+psycopg://fraude:${POSTGRES_PASSWORD:?Definissez POSTGRES_PASSWORD dans .env}@db:5432/fraude
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+  DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
+  DEMO_ANALYSTE_PASSWORD: ${DEMO_ANALYSTE_PASSWORD:-}
+  DEMO_SUPERVISEUR_PASSWORD: ${DEMO_SUPERVISEUR_PASSWORD:-}
+  OLLAMA_URL: ${OLLAMA_URL:-}
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fraude
+      POSTGRES_DB: fraude
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definissez POSTGRES_PASSWORD dans .env}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U fraude]
+      interval: 5s
+      retries: 12
+
+  mlflow:
+    <<: *app
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --serve-artifacts
+      --allowed-hosts "localhost:*,127.0.0.1:*,mlflow:5000"
+    user: root
+    volumes: [mlflow:/mlflow]
+    ports: ["127.0.0.1:5000:5000"]
+
+  api:
+    <<: *app
+    command: sh -c "fraud init && uvicorn fraud_detection.api.main:app --host 0.0.0.0 --port 8000"
+    environment: *env
+    depends_on:
+      db: {condition: service_healthy}
+    volumes:
+      - ./data/processed:/srv/data/processed:ro
+      - ./data/samples:/srv/data/samples:ro
+      - ./models:/srv/models:ro
+      - ./reports:/srv/reports:ro
+      - ./dvc.lock:/srv/dvc.lock:ro
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      retries: 12
+      start_period: 30s
+
+  app:
+    <<: *app
+    command: streamlit run app/main.py --server.address 0.0.0.0 --server.port 8501
+    environment: {API_URL: "http://api:8000"}
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:8501:8501"]
+
+volumes:
+  db:
+  mlflow:

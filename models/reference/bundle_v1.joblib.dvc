@@ -1,0 +1,5 @@
+outs:
+- md5: 96e2a7263fa1079fd442f8795b31600f
+  size: 3496132
+  hash: md5
+  path: bundle_v1.joblib

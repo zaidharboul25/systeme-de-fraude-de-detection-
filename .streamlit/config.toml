@@ -1,0 +1,29 @@
+[server]
+maxUploadSize = 20
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#2370cd"
+backgroundColor = "#f4f6f9"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1b2636"
+borderColor = "#dbe1ea"
+showWidgetBorder = true
+baseRadius = "8px"
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, Segoe UI, sans-serif"
+headingFontWeights = [600, 600, 600]
+headingFontSizes = ["1.8rem", "1.35rem", "1.12rem"]
+
+[theme.sidebar]
+backgroundColor = "#14273f"
+secondaryBackgroundColor = "#20395a"
+textColor = "#dfe7f1"
+borderColor = "#2b4568"
+primaryColor = "#6aabf1"

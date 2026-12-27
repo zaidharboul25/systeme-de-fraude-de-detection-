@@ -1,0 +1,5 @@
+outs:
+- md5: 76dcc86dd0306b698c1fdec81f3f30d8
+  size: 2661729
+  hash: md5
+  path: transactions_sale.jsonl

@@ -1,0 +1,214 @@
+{
+  "versions": {
+    "reference": "1.0.0+613a282a",
+    "nouveau": "1.0.0+c1b2c91d"
+  },
+  "test": {
+    "transactions": 8297,
+    "fraudes": 122,
+    "reference": {
+      "pr_auc": 0.762757085637564,
+      "roc_auc": 0.9673615079961899,
+      "precision_top_100": 0.83,
+      "par_seuil": {
+        "moyen": {
+          "precision": 0.24105011933174225,
+          "rappel": 0.8278688524590164,
+          "f1": 0.37338262476894646,
+          "vp": 101,
+          "fp": 318,
+          "fn": 21,
+          "vn": 7857
+        },
+        "eleve": {
+          "precision": 0.5168539325842697,
+          "rappel": 0.7540983606557377,
+          "f1": 0.6133333333333334,
+          "vp": 92,
+          "fp": 86,
+          "fn": 30,
+          "vn": 8089
+        },
+        "critique": {
+          "precision": 0.948051948051948,
+          "rappel": 0.5983606557377049,
+          "f1": 0.7336683417085427,
+          "vp": 73,
+          "fp": 4,
+          "fn": 49,
+          "vn": 8171
+        }
+      }
+    },
+    "nouveau": {
+      "pr_auc": 0.7547875651023891,
+      "roc_auc": 0.9658956234020153,
+      "precision_top_100": 0.83,
+      "par_seuil": {
+        "moyen": {
+          "precision": 0.30124223602484473,
+          "rappel": 0.7950819672131147,
+          "f1": 0.43693693693693697,
+          "vp": 97,
+          "fp": 225,
+          "fn": 25,
+          "vn": 7950
+        },
+        "eleve": {
+          "precision": 0.5714285714285714,
+          "rappel": 0.7213114754098361,
+          "f1": 0.6376811594202898,
+          "vp": 88,
+          "fp": 66,
+          "fn": 34,
+          "vn": 8109
+        },
+        "critique": {
+          "precision": 0.9594594594594594,
+          "rappel": 0.5819672131147541,
+          "f1": 0.7244897959183674,
+          "vp": 71,
+          "fp": 3,
+          "fn": 51,
+          "vn": 8172
+        }
+      }
+    },
+    "gain_pr_auc": {
+      "ecart": -0.007969520535174857,
+      "ic95": [
+        -0.030558222522693246,
+        0.012283927389976215
+      ]
+    }
+  },
+  "test_genere": {
+    "transactions": 6958,
+    "fraudes": 78,
+    "reference": {
+      "pr_auc": 0.7514385665180605,
+      "roc_auc": 0.9823475700655934,
+      "precision_top_100": 0.56,
+      "par_seuil": {
+        "moyen": {
+          "precision": 0.1853932584269663,
+          "rappel": 0.8461538461538461,
+          "f1": 0.30414746543778803,
+          "vp": 66,
+          "fp": 290,
+          "fn": 12,
+          "vn": 6590
+        },
+        "eleve": {
+          "precision": 0.3959731543624161,
+          "rappel": 0.7564102564102564,
+          "f1": 0.5198237885462554,
+          "vp": 59,
+          "fp": 90,
+          "fn": 19,
+          "vn": 6790
+        },
+        "critique": {
+          "precision": 0.8947368421052632,
+          "rappel": 0.6538461538461539,
+          "f1": 0.7555555555555555,
+          "vp": 51,
+          "fp": 6,
+          "fn": 27,
+          "vn": 6874
+        }
+      }
+    },
+    "nouveau": {
+      "pr_auc": 0.7995970178577809,
+      "roc_auc": 0.9877366577221227,
+      "precision_top_100": 0.59,
+      "par_seuil": {
+        "moyen": {
+          "precision": 0.33505154639175255,
+          "rappel": 0.8333333333333334,
+          "f1": 0.4779411764705882,
+          "vp": 65,
+          "fp": 129,
+          "fn": 13,
+          "vn": 6751
+        },
+        "eleve": {
+          "precision": 0.5841584158415841,
+          "rappel": 0.7564102564102564,
+          "f1": 0.659217877094972,
+          "vp": 59,
+          "fp": 42,
+          "fn": 19,
+          "vn": 6838
+        },
+        "critique": {
+          "precision": 0.9454545454545454,
+          "rappel": 0.6666666666666666,
+          "f1": 0.7819548872180451,
+          "vp": 52,
+          "fp": 3,
+          "fn": 26,
+          "vn": 6877
+        }
+      }
+    },
+    "gain_pr_auc": {
+      "ecart": 0.04815845133972041,
+      "ic95": [
+        0.018229681292089305,
+        0.08538695473715459
+      ]
+    },
+    "part_signalee_par_scenario": {
+      "etranger_soudain": {
+        "n": 19,
+        "fraude": true,
+        "reference": 0.5789,
+        "nouveau": 0.4737
+      },
+      "habituel": {
+        "n": 6738,
+        "fraude": false,
+        "reference": 0.0269,
+        "nouveau": 0.0175
+      },
+      "montant_anormal": {
+        "n": 12,
+        "fraude": true,
+        "reference": 0.6667,
+        "nouveau": 0.75
+      },
+      "nuit_en_ligne": {
+        "n": 12,
+        "fraude": true,
+        "reference": 1.0,
+        "nouveau": 1.0
+      },
+      "prise_de_controle": {
+        "n": 3,
+        "fraude": true,
+        "reference": 1.0,
+        "nouveau": 1.0
+      },
+      "retrait_hors_zone": {
+        "n": 21,
+        "fraude": true,
+        "reference": 1.0,
+        "nouveau": 1.0
+      },
+      "test_carte": {
+        "n": 11,
+        "fraude": true,
+        "reference": 1.0,
+        "nouveau": 1.0
+      },
+      "voyage_legitime": {
+        "n": 142,
+        "fraude": false,
+        "reference": 0.7676,
+        "nouveau": 0.0775
+      }
+    }
+  }
+}

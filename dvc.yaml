@@ -1,0 +1,119 @@
+stages:
+  prepare:
+    cmd: python -m fraud_detection.pipeline.prepare
+    deps:
+      - data/raw/transactions_50000.csv
+      - data/raw/transactions_sale.jsonl
+      - data/raw/clients.csv
+      - src/fraud_detection/data/schema.py
+      - src/fraud_detection/pipeline/prepare.py
+    outs:
+      - data/processed/transactions.parquet
+      - data/processed/clients.parquet
+    metrics:
+      - reports/qualite_donnees.json: {cache: false}
+
+  generate:
+    cmd: python -m fraud_detection.pipeline.generate
+    deps:
+      - data/processed/transactions.parquet
+      - data/processed/clients.parquet
+      - data/raw/commercants.csv
+      - src/fraud_detection/pipeline/generate.py
+    params: [split, generation.seed, generation.clients, generation.clients_test, generation.part_voyages, generation.fraudes_pour_1000_clients]
+    outs:
+      - data/synthetic
+    metrics:
+      - reports/generation.json: {cache: false}
+
+  featurize:
+    cmd: python -m fraud_detection.pipeline.featurize
+    deps:
+      - data/processed/transactions.parquet
+      - data/processed/clients.parquet
+      - data/synthetic
+      - src/fraud_detection/features/build.py
+      - src/fraud_detection/pipeline/featurize.py
+    params: [split]
+    outs:
+      - data/processed/train.parquet
+      - data/processed/valid.parquet
+      - data/processed/test.parquet
+      - data/processed/historique.parquet
+      - data/processed/train_genere.parquet
+      - data/processed/test_genere.parquet
+      - data/processed/clients_generes.parquet
+      - data/processed/medianes_categories.json
+      - data/samples
+
+  train:
+    cmd: python -m fraud_detection.pipeline.train
+    deps:
+      - data/processed/train.parquet
+      - data/processed/train_genere.parquet
+      - data/processed/valid.parquet
+      - data/processed/medianes_categories.json
+      - src/fraud_detection/models/training.py
+      - src/fraud_detection/models/ensemble.py
+      - src/fraud_detection/models/bundle.py
+      - src/fraud_detection/models/drift.py
+      - src/fraud_detection/pipeline/train.py
+    params: [seed, split, train, anomaly, fusion, promotion, generation.poids]
+    outs:
+      - models/bundle.joblib
+      - models/run_info.json: {cache: false}
+    metrics:
+      - reports/entrainement.json: {cache: false}
+    plots:
+      - reports/plots/fusion.csv: {cache: false, x: alpha, y: pr_auc}
+
+  evaluate:
+    cmd: python -m fraud_detection.pipeline.evaluate
+    deps:
+      - models/bundle.joblib
+      - models/run_info.json
+      - data/processed/transactions.parquet
+      - data/processed/train.parquet
+      - data/processed/test.parquet
+      - data/raw/commercants.csv
+      - src/fraud_detection/models/metrics.py
+      - src/fraud_detection/pipeline/evaluate.py
+    params: [seed, train]
+    outs:
+      - reports/evaluation.json: {cache: false}
+      - reports/plots/courbe_pr.png: {cache: false}
+      - reports/plots/matrice_confusion.png: {cache: false}
+      - reports/plots/calibration.png: {cache: false}
+    metrics:
+      - reports/metrics.json: {cache: false}
+    plots:
+      - reports/plots/courbe_pr.csv: {cache: false, x: rappel, y: precision}
+
+  compare:
+    cmd: python -m fraud_detection.pipeline.compare
+    deps:
+      - models/bundle.joblib
+      - models/run_info.json
+      - models/reference/bundle_v1.joblib
+      - data/processed/test.parquet
+      - data/processed/test_genere.parquet
+      - src/fraud_detection/models/metrics.py
+      - src/fraud_detection/pipeline/compare.py
+    params: [seed]
+    metrics:
+      - reports/comparaison.json: {cache: false}
+
+  register:
+    cmd: python -m fraud_detection.pipeline.register
+    deps:
+      - models/bundle.joblib
+      - models/run_info.json
+      - reports/metrics.json
+      - reports/comparaison.json
+      - models/reference/bundle_v1.joblib
+      - src/fraud_detection/pipeline/register.py
+      - src/fraud_detection/pipeline/tracking.py
+    params: [promotion]
+    outs:
+      - models/champion.joblib
+      - models/registre.json: {cache: false}

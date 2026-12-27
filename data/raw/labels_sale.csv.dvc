@@ -1,0 +1,5 @@
+outs:
+- md5: 0235b00883c45186b5182e7cdbb24bb3
+  size: 390024
+  hash: md5
+  path: labels_sale.csv

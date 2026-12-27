@@ -1,0 +1,5 @@
+outs:
+- md5: f2f20420128f641a29d9c33825f76568
+  size: 21759
+  hash: md5
+  path: commercants.csv

@@ -1,0 +1,53 @@
+{
+  "transactions_50000.csv": {
+    "lignes_lues": 50000,
+    "lignes_valides": 50000,
+    "lignes_rejetees": 0,
+    "rejets": {},
+    "avertissements": {},
+    "exemples": [],
+    "taux_fraude": 0.015
+  },
+  "transactions_sale.jsonl": {
+    "lignes_lues": 10000,
+    "lignes_valides": 9500,
+    "lignes_rejetees": 500,
+    "rejets": {
+      "ligne_illisible": 50,
+      "doublon": 300,
+      "montant_non_positif": 100,
+      "date_invalide": 50
+    },
+    "avertissements": {
+      "ville_manquante": 100
+    },
+    "exemples": [
+      {
+        "ligne": 302,
+        "motif": "montant_non_positif",
+        "id_transaction": "00000000-0000-0000-2aa9-0bea1cc9de7b"
+      },
+      {
+        "ligne": 304,
+        "motif": "montant_non_positif",
+        "id_transaction": "00000000-0000-0000-299b-86a7c2d7c364"
+      },
+      {
+        "ligne": 306,
+        "motif": "montant_non_positif",
+        "id_transaction": "00000000-0000-0000-6547-7ddffbe62363"
+      },
+      {
+        "ligne": 308,
+        "motif": "montant_non_positif",
+        "id_transaction": "00000000-0000-0000-7cbc-8bb5eb6f777b"
+      },
+      {
+        "ligne": 310,
+        "motif": "montant_non_positif",
+        "id_transaction": "00000000-0000-0000-53ba-8364d46a0a4f"
+      }
+    ],
+    "part_deja_presente_dans_le_jeu_principal": 1.0
+  }
+}

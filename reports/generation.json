@@ -1,0 +1,34 @@
+{
+  "apprentissage": {
+    "clients": 15000,
+    "transactions": 103440,
+    "fraudes": 1811,
+    "taux_fraude": 0.01751,
+    "transactions_par_scenario": {
+      "habituel": 97975,
+      "voyage_legitime": 3654,
+      "etranger_soudain": 392,
+      "retrait_hors_zone": 358,
+      "nuit_en_ligne": 296,
+      "montant_anormal": 281,
+      "test_carte": 266,
+      "prise_de_controle": 218
+    }
+  },
+  "test": {
+    "clients": 4000,
+    "transactions": 41512,
+    "fraudes": 713,
+    "taux_fraude": 0.01718,
+    "transactions_par_scenario": {
+      "habituel": 39405,
+      "voyage_legitime": 1394,
+      "etranger_soudain": 144,
+      "retrait_hors_zone": 136,
+      "test_carte": 131,
+      "nuit_en_ligne": 116,
+      "montant_anormal": 108,
+      "prise_de_controle": 78
+    }
+  }
+}
