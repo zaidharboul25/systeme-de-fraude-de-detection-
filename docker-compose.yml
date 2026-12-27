@@ -41,6 +41,11 @@ services:
     user: root
     volumes: [mlflow:/mlflow]
     ports: ["127.0.0.1:5000:5000"]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://localhost:5000/health')"]
+      interval: 15s
+      retries: 8
+      start_period: 20s
 
   api:
     <<: *app
@@ -68,6 +73,11 @@ services:
     depends_on:
       api: {condition: service_healthy}
     ports: ["127.0.0.1:8501:8501"]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 15s
+      retries: 8
+      start_period: 20s
 
 volumes:
   db:

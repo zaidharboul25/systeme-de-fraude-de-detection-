@@ -1,0 +1,101 @@
+{
+  "sequential_health": {
+    "health_100": {
+      "requests": 100,
+      "errors": 0,
+      "throughput_rps": 117.3,
+      "median_ms": 7.03,
+      "p95_ms": 8.17,
+      "p99_ms": 67.32,
+      "max_ms": 87.21
+    },
+    "health_500": {
+      "requests": 500,
+      "errors": 0,
+      "throughput_rps": 133.5,
+      "median_ms": 7.31,
+      "p95_ms": 8.65,
+      "p99_ms": 9.73,
+      "max_ms": 16.85
+    },
+    "health_1000": {
+      "requests": 1000,
+      "errors": 0,
+      "throughput_rps": 130.8,
+      "median_ms": 7.26,
+      "p95_ms": 9.93,
+      "p99_ms": 13.21,
+      "max_ms": 65.3
+    }
+  },
+  "concurrent_ready": {
+    "ready_5_users": {
+      "workers": 5,
+      "requests": 100,
+      "errors": 0,
+      "throughput_rps": 132.3,
+      "median_ms": 34.13,
+      "p95_ms": 51.87,
+      "p99_ms": 99.35,
+      "max_ms": 99.76
+    },
+    "ready_10_users": {
+      "workers": 10,
+      "requests": 200,
+      "errors": 0,
+      "throughput_rps": 145.9,
+      "median_ms": 67.26,
+      "p95_ms": 84.34,
+      "p99_ms": 89.38,
+      "max_ms": 95.46
+    },
+    "ready_20_users": {
+      "workers": 20,
+      "requests": 400,
+      "errors": 0,
+      "throughput_rps": 131.3,
+      "median_ms": 144.41,
+      "p95_ms": 219.63,
+      "p99_ms": 249.25,
+      "max_ms": 283.25
+    }
+  },
+  "invalid_input_flood": {
+    "bad_json_422": 50,
+    "unauth_401": 50,
+    "unexpected_500": 0
+  },
+  "failure_injection": {
+    "invalid_jwt": {
+      "status": 401,
+      "leaks_secret": false
+    },
+    "expired_jwt": {
+      "status": 401,
+      "leaks_secret": false
+    },
+    "missing_model_ready": {
+      "status": 503,
+      "body": {
+        "statut": "indisponible",
+        "version": "1.0.0",
+        "db": "ok",
+        "modele": "non_charge",
+        "version_modele": null,
+        "detail": "FileNotFoundError"
+      }
+    },
+    "recovery_ready": {
+      "status": 200,
+      "body": {
+        "statut": "pret",
+        "version": "1.0.0",
+        "db": "ok",
+        "modele": "charge",
+        "version_modele": "1.0.0+c1b2c91d"
+      }
+    },
+    "missing_jwt_secret_in_prod_rejected": true,
+    "health_status": 200
+  }
+}

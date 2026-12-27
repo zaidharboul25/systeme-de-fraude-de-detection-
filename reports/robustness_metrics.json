@@ -1,0 +1,53 @@
+{
+  "perturbations_june_8297tx": {
+    "amount_plus_1pct": {
+      "mean_abs_delta_score": 0.0142,
+      "max_abs_delta_score": 4.8988,
+      "p95_abs_delta_score": 0.0498,
+      "level_flips": 7,
+      "level_flip_pct": 0.08
+    },
+    "amount_plus_5pct": {
+      "mean_abs_delta_score": 0.0569,
+      "max_abs_delta_score": 26.3877,
+      "p95_abs_delta_score": 0.1976,
+      "level_flips": 30,
+      "level_flip_pct": 0.36
+    },
+    "amount_plus_10pct": {
+      "mean_abs_delta_score": 0.113,
+      "max_abs_delta_score": 34.0463,
+      "p95_abs_delta_score": 0.3467,
+      "level_flips": 57,
+      "level_flip_pct": 0.69
+    },
+    "country_MA_to_FR_on_all_MA": {
+      "mean_abs_delta_score": 3.4928,
+      "max_abs_delta_score": 89.5113,
+      "p95_abs_delta_score": 5.9788,
+      "level_flips": 284,
+      "level_flip_pct": 3.42
+    },
+    "toggle_hors_ville_client": {
+      "mean_abs_delta_score": 73.6602,
+      "max_abs_delta_score": 95.1461,
+      "p95_abs_delta_score": 89.701,
+      "level_flips": 7873,
+      "level_flip_pct": 94.89
+    },
+    "force_est_nuit_1": {
+      "mean_abs_delta_score": 2.1239,
+      "max_abs_delta_score": 72.8522,
+      "p95_abs_delta_score": 7.711,
+      "level_flips": 590,
+      "level_flip_pct": 7.11
+    }
+  },
+  "extreme_amount_saturation_200tx": {
+    "n": 200,
+    "xgb_mean": 0.6626,
+    "rf_mean": 0.3002,
+    "keras_mean": 1.0,
+    "keras_pct_ge_0_999": 100.0
+  }
+}

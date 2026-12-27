@@ -17,8 +17,26 @@ jobs:
       - run: ruff format --check src app tests
       - run: pytest
       - run: dvc dag   # vérifie la cohérence de dvc.yaml
-  image:
+
+  securite_deps:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pip-audit
+      - run: pip-audit -r requirements.txt
+
+  validation_infra:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t vigie-fraude .
+      - name: Valider docker-compose.yml et docker-compose.prod.yml
+        env:
+          POSTGRES_PASSWORD: ci-dummy-password-not-a-secret
+          JWT_SECRET: ci-dummy-jwt-secret-with-at-least-32-chars
+        run: |
+          docker compose config -q
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q
+      - run: docker build -t vigie-fraude:ci .

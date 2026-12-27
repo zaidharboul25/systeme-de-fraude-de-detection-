@@ -1,0 +1,46 @@
+{
+  "hashes_sha256": {
+    "bundle.joblib": "F44EFC5021156CB43601FE1DF0140310CFFCA38ACF65B530B3DD98E8324F9FBF",
+    "champion.joblib": "F44EFC5021156CB43601FE1DF0140310CFFCA38ACF65B530B3DD98E8324F9FBF",
+    "bundle_v1.joblib": "FCBC8EA1486C3C7080D7B4B91E67C94BB1C5BD2088A3682A3F6B1274592EB7CF"
+  },
+  "hashes_match_baseline": true,
+  "version": "1.0.0+c1b2c91d",
+  "model_name": "vote_trois_modeles",
+  "members": [
+    "xgboost_sans_ponderation",
+    "random_forest",
+    "reseau_keras"
+  ],
+  "member_algorithms": [
+    "XGBClassifier",
+    "RandomForestClassifier",
+    "KerasClassifier"
+  ],
+  "weights": {
+    "xgboost_sans_ponderation": 0.4,
+    "random_forest": 0.4,
+    "reseau_keras": 0.2
+  },
+  "alpha": 0.95,
+  "beta": 0.05,
+  "thresholds": {
+    "moyen": 7.6,
+    "eleve": 12.6,
+    "critique": 67.9
+  },
+  "anomaly_bounds": [
+    0.423118,
+    0.613343
+  ],
+  "feature_count": 22,
+  "preprocessed_dim": 44,
+  "preprocessed_dtype": "float64",
+  "preprocessed_has_nan": false,
+  "determinism_3runs_200tx": {
+    "max_diff_score_risque": 1.7763568394002505e-15,
+    "max_diff_prob": 1.1102230246251565e-16,
+    "max_diff_anom": 0.0,
+    "exact_levels_match": true
+  }
+}

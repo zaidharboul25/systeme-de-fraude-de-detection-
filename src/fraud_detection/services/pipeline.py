@@ -11,6 +11,7 @@ import json
 from contextlib import contextmanager
 from time import perf_counter
 
+import numpy as np
 import pandas as pd
 import yaml
 from sqlalchemy import func, select
@@ -19,9 +20,41 @@ from sqlalchemy.orm import Session
 from fraud_detection.config import MODELS, REPORTS, ROOT
 from fraud_detection.data.schema import COLUMNS, read_file, validate
 from fraud_detection.db.models import Alert, Analysis, Batch, Run, Transaction
-from fraud_detection.features.build import CATEGORICAL, FEATURES, LABELS, build_features
+from fraud_detection.features.build import CATEGORICAL, FEATURES, LABELS, NUMERIC, build_features
+from fraud_detection.models.bundle import levels_from_score
 from fraud_detection.models.ensemble import EnsembleClassifier, apply_calibration
 from fraud_detection.services import analysis, scoring
+
+_warmed_versions: set[str] = set()
+_OOD_Z_THRESHOLD = 6.0
+
+
+def detect_extreme_values(row: pd.Series, z: np.ndarray, bundle) -> list[dict]:
+    """Détecte les variables numériques hors distribution d'entraînement (lecture seule)."""
+    scaler = bundle.preprocessor.named_transformers_.get("num")
+    if scaler is None or not hasattr(scaler, "mean_"):
+        return []
+    warnings: list[dict] = []
+    for i, col in enumerate(NUMERIC):
+        val = float(row[col])
+        z_val = float(z[0, i])
+        clipped = (col == "ratio_montant_categorie" and val >= 200.0) or (col == "ratio_montant_client" and val >= 100.0)
+        if clipped or abs(z_val) >= _OOD_Z_THRESHOLD:
+            warnings.append(
+                {
+                    "variable": col,
+                    "libelle": LABELS[col],
+                    "valeur": round(val, 4),
+                    "z_score": round(z_val, 2),
+                    "borne_atteinte": bool(clipped),
+                    "message": (
+                        f"{LABELS[col]} hors distribution (z={z_val:+.1f}σ"
+                        + (", valeur écrêtée à la borne maximale" if clipped else "")
+                        + ") : risque de saturation sur les modèles neuronaux."
+                    ),
+                }
+            )
+    return warnings
 
 
 # --- Vue d'ensemble -------------------------------------------------------------------------------
@@ -114,9 +147,11 @@ def examples(db: Session) -> list[dict]:
 
 # --- Exécution pas à pas --------------------------------------------------------------------------
 def trace(db: Session, record: dict) -> dict:
-    """Fait passer une transaction dans tout le système et mesure chaque étape."""
+    """Fait passer une transaction dans tout le système et mesure chaque étape sans inférence redondante."""
     bundle, alpha, thresholds = scoring.active(db)
-    bundle.score(pd.DataFrame([getattr(bundle, "reference_row", None) or _warmup()]))  # premier appel : chargement hors mesure
+    if bundle.version not in _warmed_versions:
+        bundle.score(pd.DataFrame([getattr(bundle, "reference_row", None) or _warmup()]))
+        _warmed_versions.add(bundle.version)
     steps: list[dict] = []
 
     @contextmanager
@@ -154,9 +189,11 @@ def trace(db: Session, record: dict) -> dict:
         x = build_features(clean, scoring.reference_clients(), bundle.category_medians, history)
         z = bundle.preprocessor.transform(x[FEATURES])
         row = x.iloc[0]
+        ood_warnings = detect_extreme_values(row, z, bundle)
         out.update(
             nombre=len(FEATURES),
             colonnes_modele=int(z.shape[1]),
+            hors_distribution=ood_warnings,
             valeurs=[
                 {"variable": c, "libelle": LABELS[c], "valeur": str(row[c]) if c in CATEGORICAL else round(float(row[c]), 4)}
                 for c in FEATURES
@@ -164,32 +201,51 @@ def trace(db: Session, record: dict) -> dict:
         )
 
     members = bundle.classifier if isinstance(bundle.classifier, EnsembleClassifier) else None
+    cal_probs: dict[str, float] = {}
     if members:
         for name, model, calibrator in zip(members.names, members.models, members.calibrators, strict=True):
             with step("modele") as out:
                 raw_p = float(model.predict_proba(z)[0, 1])
-                out.update(modele=name, algorithme=type(model).__name__, sortie_brute=raw_p)
-                out["probabilite"] = float(apply_calibration(calibrator, pd.Series([raw_p]).to_numpy())[0])
+                cal_p = float(apply_calibration(calibrator, np.array([raw_p]))[0])
+                cal_probs[name] = cal_p
+                out.update(modele=name, algorithme=type(model).__name__, sortie_brute=raw_p, probabilite=cal_p)
+        raw_ensemble_p = float(np.average(list(cal_probs.values()), axis=0, weights=members.weights))
+        fraud_prob = float(apply_calibration(bundle.calibrator, np.array([raw_ensemble_p]))[0])
     else:
         with step("modele") as out:
-            out.update(modele=bundle.model_name, algorithme=type(bundle.classifier).__name__)
-            out["probabilite"] = out["sortie_brute"] = float(bundle.fraud_probability(x)[0])
+            raw_p = float(bundle.classifier.predict_proba(z)[0, 1])
+            fraud_prob = float(apply_calibration(bundle.calibrator, np.array([raw_p]))[0])
+            raw_ensemble_p = raw_p
+            out.update(modele=bundle.model_name, algorithme=type(bundle.classifier).__name__, sortie_brute=raw_p)
+            out["probabilite"] = fraud_prob
 
     with step("anomalie") as out:
-        out["score"] = float(bundle.anomaly_score(x)[0])
+        raw_anom = float(-bundle.anomaly.score_samples(z)[0])
+        low, high = bundle.anomaly_bounds
+        anom_score = float(np.clip((raw_anom - low) / (high - low), 0, 1))
+        out.update(score=anom_score, score_brut=round(raw_anom, 6), bornes=[round(float(low), 6), round(float(high), 6)])
 
     with step("fusion") as out:
-        scored = bundle.score(x, alpha, thresholds).iloc[0]
+        risk_score = float(100.0 * (alpha * fraud_prob + (1.0 - alpha) * anom_score))
+        niveau = str(levels_from_score(np.array([risk_score]), thresholds)[0])
         out.update(
             poids=bundle.weights, alpha=alpha, beta=round(1 - alpha, 4), seuils=thresholds,
-            probabilite_fraude=float(scored["probabilite_fraude"]), score_anomalie=float(scored["score_anomalie"]),
-            score_risque=float(scored["score_risque"]), niveau=str(scored["niveau"]),
+            probabilite_ensemble_brute=round(raw_ensemble_p, 6),
+            probabilite_fraude=fraud_prob, score_anomalie=anom_score,
+            score_anomalie_brut=round(raw_anom, 6),
+            score_risque=risk_score, niveau=niveau,
         )  # fmt: skip
 
-    alert = scored["niveau"] != "faible"
+    alert = niveau != "faible"
     with step("explication") as out:
-        out.update(alerte=bool(alert), facteurs=bundle.explain(x)[0])
-    return answer(acceptee=True, score_risque=float(scored["score_risque"]), niveau=str(scored["niveau"]), alerte=bool(alert))
+        out.update(alerte=bool(alert), facteurs=bundle.explain(x)[0], hors_distribution=ood_warnings)
+    return answer(
+        acceptee=True,
+        score_risque=risk_score,
+        niveau=niveau,
+        alerte=bool(alert),
+        alertes_hors_distribution=ood_warnings,
+    )
 
 
 def _warmup() -> dict:

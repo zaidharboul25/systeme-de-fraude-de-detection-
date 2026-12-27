@@ -25,6 +25,8 @@ from fraud_detection.services.errors import ServiceError
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("fraud_detection.api")
 
+_model_state: dict = {"ready": False, "version": None, "error": None}
+
 
 def preload() -> None:
     try:
@@ -33,8 +35,10 @@ def preload() -> None:
         scoring.reference_clients(), scoring.reference_history()
         if getattr(bundle, "reference_row", None):
             bundle.score(pd.DataFrame([bundle.reference_row]))
+        _model_state.update(ready=True, version=bundle.version, error=None)
         log.info("Modèle %s chargé", bundle.version)
     except Exception as exc:  # l'API doit démarrer même sans modèle ; la page concernée l'expliquera
+        _model_state.update(ready=False, version=None, error=type(exc).__name__)
         log.warning("Préchargement du modèle impossible : %s", type(exc).__name__)
 
 
@@ -89,3 +93,24 @@ async def on_unexpected(request: Request, exc: Exception):
 def health(db: Db) -> dict:
     db.execute(text("SELECT 1"))
     return {"statut": "ok", "version": __version__}
+
+
+@app.get("/ready", tags=["Supervision"])
+def ready(db: Db) -> JSONResponse:
+    """Sonde de disponibilité : vérifie la base ET le chargement effectif du modèle."""
+    try:
+        db.execute(text("SELECT 1"))
+        db_ok = True
+    except Exception:
+        db_ok = False
+    model_ok = bool(_model_state["ready"])
+    payload = {
+        "statut": "pret" if (db_ok and model_ok) else "indisponible",
+        "version": __version__,
+        "db": "ok" if db_ok else "erreur",
+        "modele": "charge" if model_ok else "non_charge",
+        "version_modele": _model_state["version"],
+    }
+    if not model_ok and _model_state["error"]:
+        payload["detail"] = _model_state["error"]
+    return JSONResponse(payload, status_code=200 if (db_ok and model_ok) else 503)

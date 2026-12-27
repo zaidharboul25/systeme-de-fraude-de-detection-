@@ -1,0 +1,39 @@
+{
+  "model_version": "1.0.0+c1b2c91d",
+  "cold_load_ms": 12921.3,
+  "concurrency_tests": [
+    {
+      "workers": 1,
+      "requests": 20,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "total_s": 4.063,
+      "throughput_rps": 4.92,
+      "median_ms": 189.62,
+      "p95_ms": 245.39,
+      "p99_ms": 286.81
+    },
+    {
+      "workers": 4,
+      "requests": 40,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "total_s": 7.453,
+      "throughput_rps": 5.37,
+      "median_ms": 743.63,
+      "p95_ms": 831.22,
+      "p99_ms": 923.44
+    },
+    {
+      "workers": 8,
+      "requests": 40,
+      "errors": 0,
+      "error_rate_pct": 0.0,
+      "total_s": 7.172,
+      "throughput_rps": 5.58,
+      "median_ms": 1417.38,
+      "p95_ms": 1630.22,
+      "p99_ms": 1673.51
+    }
+  ]
+}

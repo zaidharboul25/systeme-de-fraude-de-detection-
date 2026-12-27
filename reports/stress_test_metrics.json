@@ -1,0 +1,198 @@
+{
+  "phase_c_stress_dataset": {
+    "seed": 2026,
+    "valid_stress_rows": 950,
+    "valid_accepted": 950,
+    "valid_rejected": 0,
+    "by_group": {
+      "normal": {
+        "n": 500,
+        "score_median": 2.22,
+        "score_p95": 3.93,
+        "pct_flagged_moyen": 1.4,
+        "pct_keras_saturated_ge_99": 0.0,
+        "pct_anom_eq_1": 0.0
+      },
+      "suspicious": {
+        "n": 250,
+        "score_median": 20.51,
+        "score_p95": 32.21,
+        "pct_flagged_moyen": 100.0,
+        "pct_keras_saturated_ge_99": 0.0,
+        "pct_anom_eq_1": 100.0
+      },
+      "extreme": {
+        "n": 200,
+        "score_median": 60.15,
+        "score_p95": 70.78,
+        "pct_flagged_moyen": 95.5,
+        "pct_keras_saturated_ge_99": 70.0,
+        "pct_anom_eq_1": 0.0
+      }
+    },
+    "data_quality_batch": {
+      "total_rows": 100,
+      "accepted": 32,
+      "rejected": 68,
+      "reject_reasons": {
+        "montant_non_positif": 20,
+        "doublon": 18,
+        "montant_invalide": 10,
+        "date_invalide": 10,
+        "champ_obligatoire_manquant": 10
+      },
+      "warnings": {
+        "categorie_inconnue": 10,
+        "canal_inconnue": 10,
+        "pays_inconnu": 10
+      },
+      "leading_zero_007_preserved": true
+    }
+  },
+  "phase_e_leakage_checks": {
+    "tx_id_overlap_train_valid": 0,
+    "tx_id_overlap_train_test": 0,
+    "tx_id_overlap_valid_test": 0,
+    "date_strict_order": true,
+    "artifact_feature_excluded": true
+  },
+  "phase_f_disagreement": {
+    "threshold_for_member_flag": 0.2,
+    "pairwise_pearson_correlation": {
+      "xgb": {
+        "xgb": 1.0,
+        "rf": 0.9841,
+        "keras": 0.9654
+      },
+      "rf": {
+        "xgb": 0.9841,
+        "rf": 1.0,
+        "keras": 0.9601
+      },
+      "keras": {
+        "xgb": 0.9654,
+        "rf": 0.9601,
+        "keras": 1.0
+      }
+    },
+    "spread_stats": {
+      "median": 0.0003,
+      "p95": 0.0302,
+      "p99": 0.1026,
+      "max": 0.6975
+    },
+    "categories": {
+      "all_agree_high": {
+        "n": 84,
+        "vp": 76,
+        "fp": 8,
+        "fn": 0,
+        "vn": 0,
+        "precision": 0.9048,
+        "recall": 1.0,
+        "f1": 0.95,
+        "fpr": 1.0,
+        "fnr": 0.0,
+        "avg_spread": 0.1276
+      },
+      "all_agree_low": {
+        "n": 8176,
+        "vp": 36,
+        "fp": 8140,
+        "fn": 0,
+        "vn": 0,
+        "precision": 0.0044,
+        "recall": 1.0,
+        "f1": 0.0088,
+        "fpr": 1.0,
+        "fnr": 0.0,
+        "avg_spread": 0.0037
+      },
+      "only_xgb_high": {
+        "n": 12,
+        "vp": 3,
+        "fp": 9,
+        "fn": 0,
+        "vn": 0,
+        "precision": 0.25,
+        "recall": 1.0,
+        "f1": 0.4,
+        "fpr": 1.0,
+        "fnr": 0.0,
+        "avg_spread": 0.1535
+      },
+      "only_rf_high": {
+        "n": 6,
+        "vp": 2,
+        "fp": 4,
+        "fn": 0,
+        "vn": 0,
+        "precision": 0.3333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "fpr": 1.0,
+        "fnr": 0.0,
+        "avg_spread": 0.2189
+      },
+      "only_keras_high": {
+        "n": 5,
+        "vp": 0,
+        "fp": 5,
+        "fn": 0,
+        "vn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "fpr": 1.0,
+        "fnr": 0.0,
+        "avg_spread": 0.1439
+      },
+      "strong_disagreement_spread_ge_0_30": {
+        "n": 19,
+        "vp": 11,
+        "fp": 8,
+        "fn": 0,
+        "vn": 0,
+        "precision": 0.5789,
+        "recall": 1.0,
+        "f1": 0.7333,
+        "fpr": 1.0,
+        "fnr": 0.0,
+        "avg_spread": 0.4437
+      }
+    }
+  },
+  "phase_g_threshold_sensitivity": {
+    "moyen": {
+      "threshold": 7.6,
+      "tx_within_0_5_pts": 66,
+      "frauds_within_0_5_pts": 2,
+      "tx_within_1_0_pts": 152,
+      "frauds_within_1_0_pts": 7,
+      "alerts_at_t_minus_1": 414,
+      "alerts_at_t": 322,
+      "alerts_at_t_plus_1": 262
+    },
+    "eleve": {
+      "threshold": 12.6,
+      "tx_within_0_5_pts": 13,
+      "frauds_within_0_5_pts": 0,
+      "tx_within_1_0_pts": 23,
+      "frauds_within_1_0_pts": 1,
+      "alerts_at_t_minus_1": 168,
+      "alerts_at_t": 154,
+      "alerts_at_t_plus_1": 145
+    },
+    "critique": {
+      "threshold": 67.9,
+      "tx_within_0_5_pts": 0,
+      "frauds_within_0_5_pts": 0,
+      "tx_within_1_0_pts": 0,
+      "frauds_within_1_0_pts": 0,
+      "alerts_at_t_minus_1": 74,
+      "alerts_at_t": 74,
+      "alerts_at_t_plus_1": 74
+    }
+  },
+  "phase_k_explainability_repeat_exact": true
+}

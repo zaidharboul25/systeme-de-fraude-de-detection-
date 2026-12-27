@@ -1,0 +1,55 @@
+{
+  "label": "before",
+  "runs": 15,
+  "single_run_bundle_score_calls": 2,
+  "single_run_anomaly_score_calls": 3,
+  "score_risque": 55.2655051719006,
+  "niveau": "eleve",
+  "total_wall": {
+    "median_ms": 756.86,
+    "p95_ms": 816.37,
+    "p99_ms": 840.79
+  },
+  "steps": {
+    "reception": {
+      "median_ms": 2.59,
+      "p95_ms": 3.96,
+      "p99_ms": 5.53
+    },
+    "validation": {
+      "median_ms": 21.05,
+      "p95_ms": 27.78,
+      "p99_ms": 37.53
+    },
+    "historique": {
+      "median_ms": 5.44,
+      "p95_ms": 6.05,
+      "p99_ms": 6.56
+    },
+    "variables": {
+      "median_ms": 22.22,
+      "p95_ms": 24.46,
+      "p99_ms": 24.9
+    },
+    "modele": {
+      "median_ms": 7.97,
+      "p95_ms": 120.93,
+      "p99_ms": 122.38
+    },
+    "anomalie": {
+      "median_ms": 35.6,
+      "p95_ms": 50.03,
+      "p99_ms": 50.17
+    },
+    "fusion": {
+      "median_ms": 173.49,
+      "p95_ms": 203.93,
+      "p99_ms": 206.97
+    },
+    "explication": {
+      "median_ms": 169.28,
+      "p95_ms": 194.73,
+      "p99_ms": 196.25
+    }
+  }
+}

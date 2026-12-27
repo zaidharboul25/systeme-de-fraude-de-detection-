@@ -1,0 +1,33 @@
+# Reverse proxy Caddy pour Vigie Fraude
+# En démonstration locale : utiliser http://localhost (ou définir SITE_ADDRESS=localhost).
+# En production : définir SITE_ADDRESS=fraude.exemple.ma pour obtenir un certificat TLS automatique.
+{$SITE_ADDRESS:localhost} {
+    request_body {
+        max_size 20MB
+    }
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "geolocation=(), microphone=(), camera=()"
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        -Server
+    }
+
+    # Routes API
+    handle /api/* {
+        reverse_proxy api:8000
+    }
+    handle /health {
+        reverse_proxy api:8000
+    }
+    handle /ready {
+        reverse_proxy api:8000
+    }
+
+    # Interface Streamlit (inclut WebSocket _stcore/stream)
+    handle {
+        reverse_proxy app:8501
+    }
+}

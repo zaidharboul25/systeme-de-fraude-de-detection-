@@ -1,0 +1,189 @@
+{
+  "dataset": "data/processed/test.parquet (June 2026, previously inspected)",
+  "n": 8297,
+  "frauds": 122,
+  "members": {
+    "xgboost_sans_ponderation": {
+      "weight": 0.4,
+      "batch_8297_ms": 16.78,
+      "pr_auc": 0.744,
+      "roc_auc": 0.9733,
+      "brier": 0.00587,
+      "ece_10bin": 0.00133,
+      "at_p_ge_0_08": {
+        "n": 8297,
+        "vp": 89,
+        "fp": 119,
+        "fn": 33,
+        "vn": 8056,
+        "precision": 0.4279,
+        "recall": 0.7295,
+        "f1": 0.5394,
+        "fpr": 0.0146,
+        "fnr": 0.2705
+      },
+      "at_p_ge_0_50": {
+        "n": 8297,
+        "vp": 75,
+        "fp": 6,
+        "fn": 47,
+        "vn": 8169,
+        "precision": 0.9259,
+        "recall": 0.6148,
+        "f1": 0.7389,
+        "fpr": 0.0007,
+        "fnr": 0.3852
+      },
+      "saturation_stats": {
+        "n_raw_eq_0": 0,
+        "n_raw_eq_1": 0,
+        "n_cal_ge_0_999": 9,
+        "n_cal_le_0_0001": 2361,
+        "p_min": 2.7e-05,
+        "p_median": 0.000173,
+        "p_p99": 0.366417,
+        "p_max": 0.999693,
+        "unique_raw_probs": 2327
+      }
+    },
+    "random_forest": {
+      "weight": 0.4,
+      "batch_8297_ms": 152.44,
+      "pr_auc": 0.7549,
+      "roc_auc": 0.9705,
+      "brier": 0.00583,
+      "ece_10bin": 0.00198,
+      "at_p_ge_0_08": {
+        "n": 8297,
+        "vp": 92,
+        "fp": 100,
+        "fn": 30,
+        "vn": 8075,
+        "precision": 0.4792,
+        "recall": 0.7541,
+        "f1": 0.586,
+        "fpr": 0.0122,
+        "fnr": 0.2459
+      },
+      "at_p_ge_0_50": {
+        "n": 8297,
+        "vp": 73,
+        "fp": 6,
+        "fn": 49,
+        "vn": 8169,
+        "precision": 0.9241,
+        "recall": 0.5984,
+        "f1": 0.7264,
+        "fpr": 0.0007,
+        "fnr": 0.4016
+      },
+      "saturation_stats": {
+        "n_raw_eq_0": 3458,
+        "n_raw_eq_1": 1,
+        "n_cal_ge_0_999": 12,
+        "n_cal_le_0_0001": 5651,
+        "p_min": 0.0,
+        "p_median": 2e-06,
+        "p_p99": 0.377807,
+        "p_max": 1.0,
+        "unique_raw_probs": 3376
+      }
+    },
+    "reseau_keras": {
+      "weight": 0.2,
+      "batch_8297_ms": 27.53,
+      "pr_auc": 0.7324,
+      "roc_auc": 0.9686,
+      "brier": 0.00611,
+      "ece_10bin": 0.00153,
+      "at_p_ge_0_08": {
+        "n": 8297,
+        "vp": 89,
+        "fp": 104,
+        "fn": 33,
+        "vn": 8071,
+        "precision": 0.4611,
+        "recall": 0.7295,
+        "f1": 0.5651,
+        "fpr": 0.0127,
+        "fnr": 0.2705
+      },
+      "at_p_ge_0_50": {
+        "n": 8297,
+        "vp": 68,
+        "fp": 4,
+        "fn": 54,
+        "vn": 8171,
+        "precision": 0.9444,
+        "recall": 0.5574,
+        "f1": 0.701,
+        "fpr": 0.0005,
+        "fnr": 0.4426
+      },
+      "saturation_stats": {
+        "n_raw_eq_0": 0,
+        "n_raw_eq_1": 23,
+        "n_cal_ge_0_999": 35,
+        "n_cal_le_0_0001": 1300,
+        "p_min": 7e-06,
+        "p_median": 0.000302,
+        "p_p99": 0.265628,
+        "p_max": 0.999994,
+        "unique_raw_probs": 1795
+      }
+    }
+  },
+  "isolation_forest": {
+    "batch_8297_ms": 223.54,
+    "pr_auc": 0.1481,
+    "roc_auc": 0.883,
+    "clipped_at_0_pct": 38.24,
+    "clipped_at_1_pct": 0.11
+  },
+  "ensemble_fraud_prob": {
+    "pr_auc": 0.755,
+    "roc_auc": 0.9748,
+    "brier": 0.00572,
+    "ece_10bin": 0.0021
+  },
+  "ensemble_final_risk": {
+    "pr_auc": 0.7548,
+    "roc_auc": 0.9659,
+    "at_moyen_7_6": {
+      "n": 8297,
+      "vp": 97,
+      "fp": 225,
+      "fn": 25,
+      "vn": 7950,
+      "precision": 0.3012,
+      "recall": 0.7951,
+      "f1": 0.4369,
+      "fpr": 0.0275,
+      "fnr": 0.2049
+    },
+    "at_eleve_12_6": {
+      "n": 8297,
+      "vp": 88,
+      "fp": 66,
+      "fn": 34,
+      "vn": 8109,
+      "precision": 0.5714,
+      "recall": 0.7213,
+      "f1": 0.6377,
+      "fpr": 0.0081,
+      "fnr": 0.2787
+    },
+    "at_critique_67_9": {
+      "n": 8297,
+      "vp": 71,
+      "fp": 3,
+      "fn": 51,
+      "vn": 8172,
+      "precision": 0.9595,
+      "recall": 0.582,
+      "f1": 0.7245,
+      "fpr": 0.0004,
+      "fnr": 0.418
+    }
+  }
+}

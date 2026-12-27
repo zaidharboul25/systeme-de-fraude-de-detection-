@@ -1,0 +1,54 @@
+# Surcharge de production : docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# - Force APP_ENV=production et exige JWT_SECRET (>= 32 caractères).
+# - Retire les ports hôtes de db, mlflow, api et app ; seul Caddy expose 80/443.
+# - Exécute MLflow en utilisateur non-root (nécessite un volume /mlflow appartenant à uid 1000).
+services:
+  db:
+    networks: [backend]
+
+  mlflow:
+    user: "1000:1000"
+    ports: !reset []
+    networks: [backend]
+
+  api:
+    environment:
+      APP_ENV: production
+      JWT_SECRET: ${JWT_SECRET:?Definissez JWT_SECRET (>= 32 caracteres) dans .env}
+      DATABASE_URL: postgresql+psycopg://fraude:${POSTGRES_PASSWORD:?Definissez POSTGRES_PASSWORD dans .env}@db:5432/fraude
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    ports: !reset []
+    networks: [backend, frontend]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      retries: 12
+      start_period: 45s
+
+  app:
+    ports: !reset []
+    networks: [frontend]
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api: {condition: service_healthy}
+      app: {condition: service_healthy}
+    networks: [frontend]
+
+networks:
+  backend:
+    internal: true
+  frontend:
+
+volumes:
+  caddy_data:
+  caddy_config:
