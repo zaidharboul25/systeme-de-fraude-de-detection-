@@ -1,7 +1,10 @@
 """Étape 6 : enregistrement dans le registre MLflow, avec promotion contrôlée en « champion »."""
 
 import json
+import os
 import shutil
+import tempfile
+from pathlib import Path
 
 import mlflow
 import pandas as pd
@@ -11,6 +14,37 @@ from mlflow.models import infer_signature
 from fraud_detection.config import MODELS, PROCESSED, REGISTERED_MODEL, REPORTS, ROOT, load_params
 from fraud_detection.features.build import FEATURES
 from fraud_detection.pipeline import tracking
+
+
+def _promote_champion(client: MlflowClient, number: str | int, models_dir: Path) -> None:
+    """Remplace atomiquement champion.joblib et met à jour l'alias MLflow champion."""
+    source = models_dir / "bundle.joblib"
+    target = models_dir / "champion.joblib"
+    if not source.exists():
+        raise FileNotFoundError(f"Artefact candidat introuvable : {source}")
+
+    try:
+        previous_version = client.get_model_version_by_alias(REGISTERED_MODEL, "champion").version
+    except Exception:
+        previous_version = None
+
+    fd, tmp_name = tempfile.mkstemp(prefix="champion_", suffix=".tmp", dir=models_dir)
+    os.close(fd)
+    tmp_path = Path(tmp_name)
+    try:
+        shutil.copyfile(source, tmp_path)
+        client.set_registered_model_alias(REGISTERED_MODEL, "champion", number)
+        try:
+            os.replace(tmp_path, target)
+        except Exception:
+            if previous_version is not None:
+                client.set_registered_model_alias(REGISTERED_MODEL, "champion", previous_version)
+            else:
+                client.delete_registered_model_alias(REGISTERED_MODEL, "champion")
+            raise
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
 
 
 def main() -> None:
@@ -46,10 +80,9 @@ def main() -> None:
     client.set_registered_model_alias(REGISTERED_MODEL, "challenger", number)
     promoted = all(checks.values())
     if promoted:
-        client.set_registered_model_alias(REGISTERED_MODEL, "champion", number)
+        # Promotion atomique : champion.joblib et l'alias MLflow restent cohérents.
+        _promote_champion(client, number, MODELS)
     # L'application sert le champion : un modèle refusé ne remplace jamais celui en place.
-    kept = MODELS / "bundle.joblib" if promoted else MODELS / "reference" / "bundle_v1.joblib"
-    shutil.copyfile(kept, MODELS / "champion.joblib")
     result = {
         "nom": REGISTERED_MODEL,
         "numero": int(number),

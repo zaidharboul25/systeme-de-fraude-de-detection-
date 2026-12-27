@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import unicodedata
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -23,6 +24,117 @@ KNOWN_VALUES = {
     "canal": {"carte_presente", "distributeur", "en_ligne", "mobile"},
     "type_carte": {"credit", "debit", "prepayee", "inconnue"},
 }  # fmt: skip
+
+UNKNOWN_COUNTRY = "INCONNU"
+
+COUNTRY_ALIASES = {
+    "ma": "MA",
+    "mar": "MA",
+    "maroc": "MA",
+    "morocco": "MA",
+    "royaume du maroc": "MA",
+    "kingdom of morocco": "MA",
+    "fr": "FR",
+    "fra": "FR",
+    "france": "FR",
+    "es": "ES",
+    "esp": "ES",
+    "espagne": "ES",
+    "spain": "ES",
+    "tr": "TR",
+    "tur": "TR",
+    "turquie": "TR",
+    "turkey": "TR",
+    "turkiye": "TR",
+    "ae": "AE",
+    "are": "AE",
+    "eau": "AE",
+    "uae": "AE",
+    "emirats arabes unis": "AE",
+    "united arab emirates": "AE",
+    "us": "US",
+    "usa": "US",
+    "etats unis": "US",
+    "etats-unis": "US",
+    "united states": "US",
+    "united states of america": "US",
+    "gb": "GB",
+    "uk": "GB",
+    "royaume uni": "GB",
+    "royaume-uni": "GB",
+    "united kingdom": "GB",
+    "de": "DE",
+    "allemagne": "DE",
+    "germany": "DE",
+    "it": "IT",
+    "italie": "IT",
+    "italy": "IT",
+    "be": "BE",
+    "belgique": "BE",
+    "belgium": "BE",
+    "nl": "NL",
+    "pays bas": "NL",
+    "pays-bas": "NL",
+    "netherlands": "NL",
+    "pt": "PT",
+    "portugal": "PT",
+    "ca": "CA",
+    "canada": "CA",
+    "ch": "CH",
+    "suisse": "CH",
+    "switzerland": "CH",
+    "dz": "DZ",
+    "algerie": "DZ",
+    "algeria": "DZ",
+    "tn": "TN",
+    "tunisie": "TN",
+    "tunisia": "TN",
+    "sn": "SN",
+    "senegal": "SN",
+    "ci": "CI",
+    "cote d'ivoire": "CI",
+    "ivory coast": "CI",
+    "sa": "SA",
+    "arabie saoudite": "SA",
+    "saudi arabia": "SA",
+    "qa": "QA",
+    "qatar": "QA",
+    "eg": "EG",
+    "egypte": "EG",
+    "egypt": "EG",
+    "cn": "CN",
+    "chine": "CN",
+    "china": "CN",
+    "jp": "JP",
+    "japon": "JP",
+    "japan": "JP",
+    "br": "BR",
+    "bresil": "BR",
+    "brazil": "BR",
+    "mx": "MX",
+    "mexique": "MX",
+    "mexico": "MX",
+}
+
+KNOWN_COUNTRIES = set(COUNTRY_ALIASES.values())
+
+
+def normalize_country(value: object) -> str:
+    """Normalise un code ou nom de pays vers ISO alpha-2 ; retourne INCONNU sinon."""
+    if value is None or pd.isna(value):
+        return UNKNOWN_COUNTRY
+    raw = str(value).strip()
+    if not raw:
+        return UNKNOWN_COUNTRY
+    normalized = unicodedata.normalize("NFKD", raw)
+    normalized = "".join(ch for ch in normalized if not unicodedata.combining(ch))
+    normalized = " ".join(normalized.lower().split())
+    if normalized in COUNTRY_ALIASES:
+        return COUNTRY_ALIASES[normalized]
+    upper = normalized.upper()
+    if upper in KNOWN_COUNTRIES:
+        return upper
+    return UNKNOWN_COUNTRY
 
 
 class InvalidFile(ValueError):
@@ -78,7 +190,7 @@ def read_file(content: bytes, filename: str, max_rows: int | None = None) -> tup
     malformed = 0
     try:
         if name.endswith(".xlsx"):
-            df = pd.read_excel(io.BytesIO(content), dtype={"id_transaction": str}, engine="openpyxl")
+            df = pd.read_excel(io.BytesIO(content), dtype=str, engine="openpyxl")
         else:
             try:
                 text = content.decode("utf-8-sig")
@@ -89,7 +201,7 @@ def read_file(content: bytes, filename: str, max_rows: int | None = None) -> tup
             else:
                 header = text.split("\n", 1)[0]
                 sep = ";" if header.count(";") > header.count(",") else ","
-                df = pd.read_csv(io.StringIO(text), sep=sep, dtype={"id_transaction": str})
+                df = pd.read_csv(io.StringIO(text), sep=sep, dtype=str)
     except Exception as exc:  # les lecteurs lèvent des types très variés sur un fichier corrompu
         raise InvalidFile("Le fichier est illisible ou corrompu.") from exc
     df.columns = [str(c).strip().lower() for c in df.columns]
@@ -165,7 +277,10 @@ def validate(df: pd.DataFrame, malformed: int = 0) -> tuple[pd.DataFrame, Valida
         unknown = int((~clean[col].isin(known)).sum())
         if unknown:
             report.avertissements[f"{col}_inconnue"] = unknown
-    clean["pays"] = clean["pays"].str.upper()
+    clean["pays"] = clean["pays"].map(normalize_country)
+    unknown_pays = int((clean["pays"] == UNKNOWN_COUNTRY).sum())
+    if unknown_pays:
+        report.avertissements["pays_inconnu"] = unknown_pays
     for col in text_cols:
         clean[col] = clean[col].astype(object)
     report.lignes_valides = len(clean)

@@ -20,11 +20,59 @@ Chaque transaction est notée par trois modèles. Leurs probabilités sont calib
 | Nouveaux clients générés | Référence | 0,751 | 66 sur 78 | 290 |
 | Nouveaux clients générés | Vote | **0,800** | 65 sur 78 | **129** |
 
-- **Moins de fausses alertes** : −29 % sur les données d'origine, au prix de quatre fraudes de moins détectées.
-- **PR-AUC équivalente** sur les données d'origine : écart de −0,008 (IC 95 % : −0,031 à +0,012).
-- **Voyages légitimes** signalés à tort : 8 %, contre 77 % (142 opérations générées, ce qui avantage le vote).
+- **Interprétation corrigée (Phase 2 — E1)** : la baisse de 29 % des fausses alertes sur juin (318 → 225) provient de l'utilisation de **seuils moyens différents** (`9,0` pour la référence v1, `7,6` pour le champion v7), correspondant à des rappels différents (82,8 % contre 79,5 %).
+- **PR-AUC équivalente** sur les données d'origine : 0,763 (référence) contre 0,755 (vote), écart de −0,008 (IC 95 % : −0,031 à +0,012).
+- **ROC-AUC** : 0,9674 (référence) contre 0,9659 (vote). **Score de Brier** : 0,00551 (référence) contre 0,00572 (vote).
+- **Voyages légitimes** signalés à tort : 8 %, contre 77 % (142 opérations **synthétiques**, issues du même générateur que les données d'apprentissage ajoutées — ce qui avantage le vote).
 - Le vote respecte la règle de promotion fixée avant l'entraînement (perte maximale de 0,01).
-- Juin a servi à comparer plusieurs versions successives : ce n'est plus un test totalement neuf. Une confirmation demanderait des données d'un autre mois.
+- Juin a servi à comparer plusieurs versions successives : **ce n'est plus un test indépendant**. Voir [INDEPENDENT_TEST_PROTOCOL.md](INDEPENDENT_TEST_PROTOCOL.md).
+
+### Comparaison à points de fonctionnement équivalents (juin 2026, 8 297 transactions, 122 fraudes)
+
+Source vérifiée : `reports/phase2_audit_metrics.json`.
+
+| Volume d'alertes identique (Top-K) | Référence v1 (VP / FP / Précision / Rappel) | Champion v7 (VP / FP / Précision / Rappel) |
+|---|---:|---:|
+| Top 100 | 83 / 17 / 83,0 % / 68,0 % | 83 / 17 / 83,0 % / 68,0 % |
+| Top 200 | 92 / 108 / 46,0 % / 75,4 % | 90 / 110 / 45,0 % / 73,8 % |
+| Top 300 | 95 / 205 / 31,7 % / 77,9 % | 96 / 204 / 32,0 % / 78,7 % |
+| Top 322 | 95 / 227 / 29,5 % / 77,9 % | 97 / 225 / 30,1 % / 79,5 % |
+| Top 419 | 101 / 318 / 24,1 % / 82,8 % | 100 / 319 / 23,9 % / 82,0 % |
+
+| Rappel cible | Référence v1 (seuil / alertes / FP) | Champion v7 (seuil / alertes / FP) |
+|---|---:|---:|
+| 70 % (86 VP) | 23,31 / 113 / 27 | 17,63 / 118 / 32 |
+| 75 % (92 VP) | 14,11 / 176 / 84 | 9,22 / 235 / 143 |
+| 80 % (98 VP) | 9,70 / 358 / 260 | 7,30 / 341 / 243 |
+| 85 % (104 VP) | 8,59 / 456 / 352 | 6,08 / 462 / 358 |
+
+Conclusion E1 : sur juin 2026, le vote **n'est pas globalement supérieur** en classement ni en rappel. Il offre une **gestion opérationnelle équivalente** à volume d'alertes comparable, et une amélioration marquée uniquement sur le jeu **synthétique** `test_genere` (PR-AUC 0,751 → 0,800, achats étrangers FPR 61,2 % → 26,1 %).
+
+### Contribution de l'anomalie (M2 — juin 2026, champion v7)
+
+Avec `α = 0,95`, `β = 0,05` et `seuil_moyen = 7,6` :
+- **322 alertes** au total (97 fraudes).
+- **187 alertes** atteignent le seuil avec la seule composante fraude (`100 × 0,95 × P_fraude ≥ 7,6`), dont **89 fraudes**.
+- **135 alertes** dépassent le seuil **uniquement grâce à la composante d'anomalie**, dont **8 fraudes** et **127 faux positifs** (précision : **5,93 %**).
+- Dans ces 135 alertes, la composante d'anomalie représente une part médiane de **35,6 %** du score final.
+
+Voir [ENSEMBLE_EXPLAINABILITY.md](ENSEMBLE_EXPLAINABILITY.md) pour le détail du calcul et l'affichage dans les alertes.
+
+### Généralisation aux nouveaux clients (M1)
+
+| Chevauchement | Valeur mesurée |
+|---|---:|
+| Clients dans `train` (janv.–avr.) | 4 994 |
+| Clients dans `test` (juin) | 4 072 (dont **4 068 déjà vus** dans `train`) |
+| Transactions de juin issues de clients vus | **8 290 / 8 297 (99,916 %)** |
+| Transactions de juin issues de clients inédits | 7 |
+| Clients dans `test_genere` | 3 266 (0 en commun avec `train` et `train_genere`) |
+
+**Achats à l'étranger (`hors_pays = 1`)** :
+- Sur juin (611 opérations, 32 fraudes, 579 légitimes) : la référence v1 déclenche 296 alertes (22 VP, 274 FP, FPR 47,3 %, rappel 68,8 %), le champion v7 déclenche 215 alertes (17 VP, 198 FP, FPR 34,2 %, rappel 53,1 %).
+- Sur `test_genere` (399 opérations, 20 fraudes, 379 légitimes, **synthétique**) : la référence v1 déclenche 244 alertes (12 VP, 232 FP, FPR 61,2 %, rappel 60,0 %), le champion v7 déclenche 109 alertes (10 VP, 99 FP, FPR 26,1 %, rappel 50,0 %).
+
+> Le jeu `test_genere` est **disjoint par client** mais provient du même générateur synthétique que `train_genere`. Il ne doit pas être présenté comme un test indépendant en conditions réelles.
 
 ## Protocole
 

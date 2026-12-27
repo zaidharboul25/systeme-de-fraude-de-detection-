@@ -63,13 +63,20 @@ with progress:
         percent = st.column_config.NumberColumn(format="%.0f %%")
         config = {"PR-AUC": st.column_config.NumberColumn(format="%.3f"), "Précision": percent}
         st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch", column_config=config)
+        st.caption(
+            "Attention (E1) : les seuils moyens diffèrent entre les deux modèles (rappel différent). "
+            "Sur juin, la PR-AUC est équivalente ; la baisse des fausses alertes reflète surtout le choix du point de fonctionnement. "
+            "Juin ayant déjà servi à comparer plusieurs versions, il ne constitue plus un test indépendant."
+        )
         trips = cmp["test_genere"]["part_signalee_par_scenario"].get("voyage_legitime")
         if trips:
             st.write(
                 f"Voyages légitimes signalés à tort : **{t.percent(trips['reference'])}** avec la référence, "
                 f"**{t.percent(trips['nouveau'])}** avec le nouveau modèle ({trips['n']} opérations)."
             )
-        st.caption("Le second test vient du même générateur que les données ajoutées : il avantage le nouveau modèle.")
+        st.caption(
+            "Le second test vient du même générateur que les données ajoutées : il avantage le nouveau modèle et reste synthétique."
+        )
 with perf:
     a, b = st.columns(2)
     with a.container(border=True, key="card-6-1", height="stretch"):

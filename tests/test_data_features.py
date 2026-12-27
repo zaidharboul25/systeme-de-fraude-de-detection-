@@ -121,3 +121,52 @@ def test_unknown_client_and_artefact_are_handled(clients):
     x = build_features(df, clients, category_medians(df))
     assert x.notna().all().all()
     assert not any("commercant" in f for f in FEATURES)
+
+
+@pytest.mark.parametrize("raw_country", ["MAROC", "Maroc", "Morocco", "MA", "  ma  "])
+def test_morocco_variants_normalize_to_ma(clients, raw_country):
+    df = make_transactions(2)
+    df["pays"] = raw_country
+    clean, report = validate(df)
+    assert list(clean["pays"]) == ["MA", "MA"]
+    assert "pays_inconnu" not in report.avertissements
+    x = build_features(clean, clients, category_medians(clean))
+    assert (x["pays"] == "MA").all()
+    assert (x["hors_pays"] == 0.0).all()
+
+
+def test_foreign_and_unknown_countries(clients):
+    df = make_transactions(4)
+    df["pays"] = ["France", "FR", "ZZ", "ATLANTIS"]
+    clean, report = validate(df)
+    assert list(clean["pays"]) == ["FR", "FR", "INCONNU", "INCONNU"]
+    assert report.avertissements.get("pays_inconnu") == 2
+    x = build_features(clean, clients, category_medians(clean))
+    assert list(x["hors_pays"]) == [1.0, 1.0, 0.0, 0.0]
+
+
+def test_csv_and_xlsx_preserve_leading_zero_identifiers(tmp_path):
+    csv_text = (
+        "id_transaction,ts,id_client,id_commercant,categorie,montant,canal,pays,ville,type_carte\n"
+        "007,2026-01-01T10:00:00Z,00042,0099,alimentation,120.5,en_ligne,MA,Rabat,debit\n"
+        "008,2026-01-01T11:00:00Z,00043,0100,alimentation,85.0,en_ligne,MA,,debit\n"
+    )
+    raw, bad = read_file(csv_text.encode("utf-8"), "ids.csv")
+    clean, report = validate(raw, bad)
+    assert report.rejets == {}
+    assert list(clean["id_transaction"]) == ["007", "008"]
+    assert list(clean["id_client"]) == ["00042", "00043"]
+    assert list(clean["id_commercant"]) == ["0099", "0100"]
+    assert list(clean["pays"]) == ["MA", "MA"]
+
+    # Vérifie que des valeurs numériques avec zéros initiaux ne deviennent pas 7.0
+    csv_with_na = (
+        "id_transaction,ts,id_client,id_commercant,categorie,montant,canal,pays\n"
+        "007,2026-01-01T10:00:00Z,007,007,alimentation,10,en_ligne,007\n"
+        "008,2026-01-01T11:00:00Z,,008,alimentation,10,en_ligne,MA\n"
+    )
+    raw_na, bad_na = read_file(csv_with_na.encode("utf-8"), "ids_na.csv")
+    assert raw_na.loc[0, "id_transaction"] == "007"
+    assert raw_na.loc[0, "id_client"] == "007"
+    assert raw_na.loc[0, "id_commercant"] == "007"
+    assert raw_na.loc[0, "pays"] == "007"

@@ -126,6 +126,35 @@ with detail.container(border=True, key="card-1-1"):
         b.html(
             t.meter("Score d'anomalie", alert["score_anomalie"], charts.ORANGE, "Rareté de l'opération, sans notion de fraude")
         )
+        decision = alert.get("explication_decision") or {}
+        if decision.get("contribution_fraude") is not None:
+            st.markdown("**Décomposition du score final**")
+            d1, d2, d3 = st.columns(3)
+            d1.metric(
+                "Contribution fraude", f"{decision['contribution_fraude']:.1f} pts", f"poids {t.percent(decision['alpha'])}"
+            )
+            d2.metric(
+                "Contribution anomalie",
+                f"{decision['contribution_anomalie']:.1f} pts",
+                f"{t.percent(decision['part_anomalie'])} du score final",
+            )
+            seuil = decision.get("seuil_moyen")
+            d3.metric("Seuil moyen appliqué", f"{seuil:.1f}" if seuil is not None else "—")
+            if decision.get("declenchee_par_anomalie"):
+                st.warning(decision["resume"])
+            else:
+                st.info(decision["resume"])
+            details = []
+            if decision.get("score_anomalie_brut_estime") is not None:
+                details.append(f"Score brut Isolation Forest estimé : {decision['score_anomalie_brut_estime']:.4f}")
+            if decision.get("bornes_anomalie"):
+                low, high = decision["bornes_anomalie"]
+                details.append(f"Bornes de normalisation : [{low:.4f}, {high:.4f}]")
+            if decision.get("alerte_sans_anomalie") is not None:
+                sans = "Oui" if decision["alerte_sans_anomalie"] else "Non"
+                details.append(f"Alerte maintenue sans anomalie : {sans}")
+            if details:
+                st.caption(" · ".join(details) + " · Explication par règle de calcul sur les scores enregistrés.")
         if len(alert["modeles"]) > 1:
             st.markdown("**Avis de chaque modèle**")
             st.html(

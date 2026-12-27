@@ -96,10 +96,106 @@ def _get(db: Session, alert_id: int):
     return row
 
 
+def explain_decision(
+    probabilite_fraude: float,
+    score_anomalie: float,
+    score_risque: float,
+    configuration: dict | None,
+) -> dict:
+    """Décompose le score final entre fraude supervisée et anomalie à partir des valeurs enregistrées."""
+    cfg = configuration or {}
+    alpha = cfg.get("alpha")
+    seuils = cfg.get("seuils") or {}
+    seuil_moyen = seuils.get("moyen")
+    bounds = cfg.get("bornes_anomalie")
+
+    if alpha is None:
+        return {
+            "alpha": None,
+            "beta": None,
+            "seuil_moyen": seuil_moyen,
+            "contribution_fraude": None,
+            "contribution_anomalie": None,
+            "part_anomalie": None,
+            "score_sans_anomalie": None,
+            "alerte_sans_anomalie": None,
+            "declenchee_par_anomalie": None,
+            "bornes_anomalie": list(bounds) if bounds else None,
+            "score_anomalie_brut_estime": None,
+            "resume": "Pondération alpha/beta non enregistrée pour cette analyse.",
+            "type_explication": "regle_calcul",
+        }
+
+    alpha = float(alpha)
+    beta = round(1.0 - alpha, 4)
+    fraud_pts = 100.0 * alpha * float(probabilite_fraude)
+    anom_pts = 100.0 * (1.0 - alpha) * float(score_anomalie)
+    anom_share = anom_pts / score_risque if score_risque > 0 else 0.0
+
+    raw_est = None
+    if bounds and len(bounds) == 2 and 0.0 < float(score_anomalie) < 1.0:
+        low, high = float(bounds[0]), float(bounds[1])
+        raw_est = round(low + float(score_anomalie) * (high - low), 4)
+
+    alerte_sans_anomalie = None
+    declenchee_par_anomalie = None
+    if seuil_moyen is not None:
+        seuil_moyen = float(seuil_moyen)
+        alerte_sans_anomalie = fraud_pts >= seuil_moyen
+        declenchee_par_anomalie = (score_risque >= seuil_moyen) and (fraud_pts < seuil_moyen)
+        if declenchee_par_anomalie:
+            resume = (
+                f"Alerte déclenchée grâce à la composante d'anomalie : la contribution fraude "
+                f"({fraud_pts:.1f} pts) est sous le seuil moyen ({seuil_moyen:.1f}), mais l'anomalie "
+                f"ajoute {anom_pts:.1f} pts (score final {score_risque:.1f})."
+            )
+        elif alerte_sans_anomalie:
+            resume = (
+                f"Alerte maintenue sans la composante d'anomalie : la contribution fraude seule "
+                f"({fraud_pts:.1f} pts) atteint le seuil moyen ({seuil_moyen:.1f}), et l'anomalie "
+                f"ajoute {anom_pts:.1f} pts (score final {score_risque:.1f})."
+            )
+        else:
+            resume = (
+                f"Contribution fraude : {fraud_pts:.1f} pts ; contribution anomalie : {anom_pts:.1f} pts "
+                f"(score final {score_risque:.1f}, seuil moyen {seuil_moyen:.1f})."
+            )
+    else:
+        resume = (
+            f"Contribution fraude : {fraud_pts:.1f} pts ; contribution anomalie : {anom_pts:.1f} pts "
+            f"(score final {score_risque:.1f})."
+        )
+
+    return {
+        "alpha": alpha,
+        "beta": beta,
+        "seuil_moyen": seuil_moyen,
+        "contribution_fraude": round(fraud_pts, 2),
+        "contribution_anomalie": round(anom_pts, 2),
+        "part_anomalie": round(anom_share, 4),
+        "score_sans_anomalie": round(fraud_pts, 2),
+        "alerte_sans_anomalie": alerte_sans_anomalie,
+        "declenchee_par_anomalie": declenchee_par_anomalie,
+        "bornes_anomalie": [float(b) for b in bounds] if bounds else None,
+        "score_anomalie_brut_estime": raw_est,
+        "resume": resume,
+        "type_explication": "regle_calcul",
+    }
+
+
 def get_alert(db: Session, alert_id: int, user: User) -> dict:
     row = _get(db, alert_id)
     alert, scores, tx, *_ = row
-    configuration = db.scalar(select(Run.configuration).where(Run.id == scores.journal_id)) or {}
+    configuration = dict(db.scalar(select(Run.configuration).where(Run.id == scores.journal_id)) or {})
+    if "bornes_anomalie" not in configuration:
+        try:
+            from fraud_detection.services import scoring
+
+            active_bundle, _, _ = scoring.active(db)
+            if active_bundle.version == row[3]:
+                configuration["bornes_anomalie"] = [float(b) for b in active_bundle.anomaly_bounds]
+        except Exception:
+            pass
     hide = user.role == "superviseur"
     events = db.execute(
         select(AlertEvent, User.nom).join(User, User.id == AlertEvent.utilisateur_id)
@@ -117,6 +213,9 @@ def get_alert(db: Session, alert_id: int, user: User) -> dict:
     return _row(row, hide) | {
         "id_commercant": tx.id_commercant, "type_carte": tx.type_carte, "facteurs": alert.facteurs,
         "modeles": scores.modeles or {}, "poids_modeles": configuration.get("poids_modeles", {}),
+        "explication_decision": explain_decision(
+            scores.probabilite_fraude, scores.score_anomalie, scores.score_risque, configuration
+        ),
         "transitions": sorted(allowed),
         "historique": [
             {"date": e.date, "auteur": nom, "ancien_statut": e.ancien_statut, "nouveau_statut": e.nouveau_statut,

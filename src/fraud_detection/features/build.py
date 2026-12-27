@@ -11,6 +11,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from fraud_detection.data.schema import UNKNOWN_COUNTRY, normalize_country
+
 NUMERIC = [
     "log_montant", "ratio_montant_categorie", "ratio_montant_client",
     "heure_sin", "heure_cos", "est_nuit", "est_weekend",
@@ -122,13 +124,16 @@ def build_features(
     x["heure_cos"] = np.cos(2 * np.pi * hour / 24)
     x["est_nuit"] = (hour < 5).astype(float)
     x["est_weekend"] = (base["ts"].dt.dayofweek >= 5).astype(float)
-    x["hors_pays"] = (base["pays"] != "MA").astype(float)
+    pays = base["pays"].map(normalize_country)
+    known_country = pays != UNKNOWN_COUNTRY
+    x["hors_pays"] = (known_country & (pays != "MA")).astype(float)
     known = ville_client.notna() & (base["ville"] != "inconnue")
     x["hors_ville_client"] = (known & (base["ville"] != ville_client)).astype(float)
     x["age_client"] = base["id_client"].map(ref["age"]).astype(float).fillna(40.0)
     x["anciennete_jours"] = (base["ts"] - inscription).dt.days.clip(lower=0).fillna(0).astype(float)
     x = x.join(behaviour)
-    for col in ("categorie", "canal", "pays", "type_carte"):
+    for col in ("categorie", "canal", "type_carte"):
         x[col] = base[col].astype(str)
+    x["pays"] = pays.astype(str)
     x["segment"] = base["id_client"].map(ref["segment"]).astype(object).fillna("inconnu").astype(str)
     return x[FEATURES]
